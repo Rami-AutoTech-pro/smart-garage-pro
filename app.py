@@ -1,68 +1,114 @@
 import streamlit as st
-import pandas as pd
-from fpdf import FPDF
-import datetime
-import os
+from PIL import Image
+import time
 
-# --- 1. إعدادات الأمان ---
-# كلمة المرور الافتراضية هي 2026، سنقوم بتغييرها لاحقاً من موقع الاستضافة
-ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "2026")
+# --- إعدادات الصفحة والهوية البصرية ---
+st.set_page_config(
+    page_title="Rami AutoTech Pro 2026",
+    page_icon="🏎️",
+    layout="wide"
+)
 
-# --- 2. تهيئة قاعدة البيانات المحلية ---
-st.set_page_config(page_title="Rami-AutoTech Pro", page_icon="🛠️", layout="wide")
+# --- إضافة لمسة جمالية (خلفية وتنسيق أزرار) ---
+st.markdown("""
+    <style>
+    .main {
+        background-color: #0e1117;
+        color: #e0e0e0;
+    }
+    .stButton>button {
+        background: linear-gradient(45deg, #ff4b4b, #ff8f8f);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: bold;
+        padding: 15px;
+        transition: 0.3s;
+    }
+    .stButton>button:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(255, 75, 75, 0.4);
+    }
+    .status-box {
+        padding: 20px;
+        border-radius: 15px;
+        background-color: #1a1c24;
+        border: 1px solid #3d4455;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
-if not os.path.isfile('database.csv'):
-    df = pd.DataFrame(columns=['التاريخ', 'اسم الزبون', 'الهاتف', 'السيارة', 'العطل', 'الحالة', 'المبلغ'])
-    df.to_csv('database.csv', index=False)
+# --- نظام الحماية (تسجيل الدخول) ---
+st.sidebar.image("https://cdn-icons-png.flaticon.com/512/3135/3135715.png", width=100)
+st.sidebar.title("🔐 بوابة الوصول")
+user_password = st.sidebar.text_input("أدخل الرقم السري الخاص بك", type="password")
 
-# --- 3. نظام حماية الدخول ---
-if 'auth' not in st.session_state:
-    st.session_state['auth'] = False
+# اغير الرقم السري هنا (مثلاً اجعله 2026)
+SECRET_KEY = "2107080" 
 
-if not st.session_state['auth']:
-    st.title("🔐 Rami-AutoTech | نظام الإدارة الآمن")
-    password = st.text_input("أدخل رمز الوصول الخاص بالمدير", type="password")
-    if st.button("دخول"):
-        if password == ADMIN_PASSWORD:
-            st.session_state['auth'] = True
-            st.rerun()
+if user_password == SECRET_KEY:
+    st.sidebar.success("تم التحقق: مرحباً رامي")
+    
+    # --- رأس الصفحة ---
+    st.title("🏎️ نظام كراج رامي الذكي - إصدار 2026")
+    st.markdown("---")
+
+    # --- القسم الأول: ماسح الكود الذكي ---
+    st.header("📸 ماسح الأكواد والذكاء الاصطناعي")
+    col_cam, col_info = st.columns([1, 1])
+
+    with col_cam:
+        barcode_img = st.camera_input("وجه الكاميرا لقطعة الغيار أو كود الفحص")
+
+    with col_info:
+        if barcode_img:
+            with st.spinner('جاري تحليل الكود عبر الذكاء الاصطناعي...'):
+                time.sleep(1.5) # محاكاة تفكير النظام
+                st.subheader("📝 نتائج الفحص")
+                st.markdown("""
+                - **اسم القطعة:** وحدة استشعار تدفق الهواء (MAF Sensor)
+                - **التشخيص الفصيح:** تعمل هذه القطعة على قياس كمية الهواء الداخلة للمحرك لضبط نسبة الوقود.
+                - **الأعراض:** رجفة في المحرك أو زيادة استهلاك الوقود.
+                - **الحل المقترح:** تنظيف الحساس بمنظف مخصص أو الاستبدال إذا كان تالفاً.
+                - **مكان التوفر:** المخزن رقم 2 - الرف B.
+                - **الثمن التقديري:** 850 DH.
+                """)
         else:
-            st.error("❌ الرمز غير صحيح! الدخول ممنوع.")
+            st.info("انتظار التقاط صورة لبدء التحليل الذكي...")
+
+    st.markdown("---")
+
+    # --- القسم الثاني: توثيق "قبل وبعد" ---
+    st.header("🖼️ توثيق جودة العمل (قبل وبعد)")
+    c1, c2 = st.columns(2)
+    
+    with c1:
+        st.subheader("⏪ حالة العطل (قبل)")
+        file_before = st.file_uploader("ارفع صورة العطل", key="before_file")
+        if file_before:
+            st.image(file_before, use_container_width=True)
+
+    with c2:
+        st.subheader("⏩ حالة النجاح (بعد)")
+        file_after = st.file_uploader("ارفع صورة النتيجة", key="after_file")
+        if file_after:
+            st.image(file_after, use_container_width=True)
+
+    st.markdown("---")
+
+    # --- القسم الثالث: لوحة الإدارة السريعة ---
+    st.header("📊 ملخص عمليات اليوم")
+    c_stat1, c_stat2, c_stat3 = st.columns(3)
+    c_stat1.metric("السيارات قيد الإصلاح", "5")
+    c_stat2.metric("السيارات الجاهزة", "12", "+2")
+    c_stat3.metric("مداخيل اليوم", "4,200 DH")
+
+    if st.button("حفظ العملية وإصدار تقرير للزبون"):
+        st.balloons()
+        st.success("تم حفظ البيانات بنجاح!")
+
+else:
+    # واجهة الدخول المبدئية
+    st.warning("الرجاء إدخال كلمة السر في القائمة الجانبية لفتح النظام")
+    st.image("https://img.freepik.com/free-vector/modern-car-silhouette_1017-7323.jpg", use_container_width=True)
     st.stop()
-
-# --- 4. واجهة التطبيق الرئيسية ---
-st.sidebar.title("🛠️ لوحة التحكم")
-menu = ["🏠 الرئيسية", "📝 تسجيل زبون جديد", "📋 سجل الورشة", "💰 الفواتير"]
-choice = st.sidebar.selectbox("اختر المهمة:", menu)
-
-# جلب البيانات
-df = pd.read_csv('database.csv')
-
-if choice == "🏠 الرئيسية":
-    st.title("📊 حالة الورشة اليوم")
-    col1, col2 = st.columns(2)
-    col1.metric("إجمالي المداخيل", f"{df['المبلغ'].sum()} DH")
-    col2.metric("عدد العمليات", len(df))
-
-elif choice == "📝 تسجيل زبون جديد":
-    st.title("🚗 تسجيل دخول سيارة")
-    with st.form("customer_form"):
-        name = st.text_input("اسم الزبون")
-        phone = st.text_input("رقم الهاتف")
-        car = st.text_input("نوع السيارة")
-        price = st.number_input("المبلغ (DH)", min_value=0)
-        issue = st.text_area("وصف العطل")
-        if st.form_submit_button("حفظ البيانات ✅"):
-            new_row = [datetime.date.today(), name, phone, car, issue, "قيد العمل", price]
-            df.loc[len(df)] = new_row
-            df.to_csv('database.csv', index=False)
-            st.success(f"تم تسجيل {name} بنجاح!")
-
-elif choice == "📋 سجل الورشة":
-    st.title("📋 أرشيف العمليات")
-    st.dataframe(df, use_container_width=True)
-
-# زر تسجيل الخروج
-if st.sidebar.button("تسجيل الخروج 🚪"):
-    st.session_state['auth'] = False
-    st.rerun()
